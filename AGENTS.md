@@ -46,16 +46,18 @@ docs/                   # PRD.md, level-schema.md, stitch-reference/ (solo refer
 
 ## Contratos clave (congelados en el PRD; cambiarlos requiere aprobación)
 - `runQuery(db, sql) → { ok, columns, rows, error?: { code, messageEs }, warnings[] }`
-- `validate(result, level) → { verdict: 'correct'|'wrong'|'invalid', diagnosticsEs[] }`
+- `validate(result, diligence) → { verdict: 'correct'|'wrong'|'invalid', diagnosticsEs[] }`
 - `store.dispatch(action)` / `store.subscribe(fn)`; el estado es serializable (JSON).
 - Persistencia: una sola clave en `localStorage`: `td_sql_v1` (con `schemaVersion`).
 - Contenido de los niveles: `docs/level-schema.md` (Fase 1). Los niveles son datos, no código.
 
 ## Reglas de juego (resumen; detalle en el PRD §5)
-- Integridad: 3 por caso. **Solo** una consulta que se ejecuta pero da un resultado incorrecto cuesta 1.
+- Universo: una empresa ficticia (Grupo Meridiano S.A.C.), 1 tabla por expediente, montos en soles (`S/`).
+- Cada expediente tiene 2 o 3 **diligencias** (consultas validadas en orden). Integridad: 3 por expediente, compartida.
+- **Solo** una consulta que se ejecuta pero da un resultado incorrecto cuesta 1.
   Los errores de sintaxis, las sentencias bloqueadas y las violaciones de T-SQL no cuestan vida.
-- Con 0 de Integridad: `CASO COMPROMETIDO` → se reinicia el caso (consulta vacía, 3 vidas). Sin bloqueo.
-- Pistas: P1 conceptual y P2 estructural (esqueleto con `___`). Estrellas: 3★ / 2★ / 1★ según las pistas usadas.
+- Con 0 de Integridad: `CASO COMPROMETIDO` → vuelve a la diligencia 1 (consulta vacía, 3 vidas). Sin bloqueo.
+- Pistas por diligencia: P1 conceptual y P2 estructural (`___`). Estrellas 3★/2★/1★ según la diligencia con más pistas.
 - Rango por suma de las mejores estrellas: Aprendiz 0–5 · Detective Jr 6–10 · Inspector SQL 11–15.
 - Racha: días calendario locales consecutivos con al menos un caso resuelto (repetir uno ya resuelto cuenta).
 - Los casos se desbloquean en orden 01 → 05.

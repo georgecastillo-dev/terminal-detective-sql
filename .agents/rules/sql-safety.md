@@ -19,7 +19,8 @@ description: Aplicar al tocar src/engine/, src/state/, src/data/levels/, scripts
 - **Subconjunto ANSI común.** Todo nivel (DDL, datos, `expectedQuery`, pistas, fichas) usa solo sintaxis
   que funciona igual en SQLite y en SQL Server. Prohibido en el contenido: `LIMIT`, `TOP`, `||`, corchetes
   `[col]`, `N'..'`, comillas dobles para textos, funciones exclusivas de un motor y alias de columna usados en
-  `WHERE`/`GROUP BY`.
+  `WHERE`/`GROUP BY`/`HAVING`.
+- `AVG` solo sobre columnas `REAL` (en SQL Server, `AVG` sobre `INT` trunca el resultado).
 - Si una cláusula enseñada se comporta distinto, el Manual de Campo agrega un bloque breve `[ NOTA T-SQL ]`.
 - **Guardia de GROUP BY (`dialect-guard.js`):** si el SELECT tiene columnas sin agregar que no están en el
   `GROUP BY` (o mezcla agregados con columnas sueltas sin `GROUP BY`), el veredicto es `invalid` con
@@ -27,13 +28,14 @@ description: Aplicar al tocar src/engine/, src/state/, src/data/levels/, scripts
   toda columna del SELECT debe estar en GROUP BY o dentro de una función de agregado."
 - **Comillas dobles** alrededor de un texto: se permiten, pero generan un warning sin costo: "En SQL Server usa
   comillas simples para textos".
-- **Mayúsculas/minúsculas:** los datos se diseñan para que el resultado sea idéntico con `=` en ambos motores
-  (no hay valores que difieran solo por mayúsculas). El validador de niveles lo verifica.
+- **Alias en `WHERE`/`GROUP BY`/`HAVING`** (SQLite los acepta, T-SQL no): warning sin costo con `[ NOTA T-SQL ]`.
+- **Mayúsculas/minúsculas:** los datos se diseñan para que `=` y `LIKE` den el mismo resultado en ambos motores
+  (no hay valores que difieran solo por mayúsculas ni tildes en los patrones `LIKE`). El validador de niveles lo verifica.
 - Los decimales se guardan como `REAL` y se redondean a 2 decimales al comparar y mostrar. Las fechas son
   `TEXT` en ISO `YYYY-MM-DD`.
 
 ## 3. Validador pedagógico (`query-validator.js`)
-Orden de evaluación:
+Se valida **por diligencia** (cada expediente tiene 2 o 3). Orden de evaluación:
 1. Error de ejecución o de guardia → `invalid` (sin costo) + mensaje traducido.
 2. Cláusulas requeridas por el nivel (`requiredClauses`, p. ej. `["WHERE"]`): si falta alguna → `invalid`
    (sin costo) con una pista de la cláusula que falta.
@@ -53,16 +55,18 @@ Cada mensaje de SQLite se convierte a español con tono noir y una acción concr
 plegado en "[ DETALLE TÉCNICO ]".
 
 ## 5. Vidas, pistas y progresión (lo implementa `state/`, no `engine/`)
-- 3 de Integridad por caso. Solo `wrong` resta. Con 0 → `CASO COMPROMETIDO`: el caso se reinicia con la
-  consulta vacía, 3 vidas y las pistas otra vez bloqueadas. No hay bloqueo por tiempo.
-- Pista 1 = conceptual (qué cláusula y por qué). Pista 2 = esqueleto con `___`, solo disponible después de la P1.
-  Las pistas no cuestan vida. Estrellas al resolver: 0 pistas 3★, 1 pista 2★, 2 pistas 1★. Se guarda la mejor.
+- 3 de Integridad por expediente, compartida entre sus diligencias. Solo `wrong` resta. Con 0 → `CASO COMPROMETIDO`:
+  vuelve a la diligencia 1 con la consulta vacía, 3 vidas y las pistas otra vez bloqueadas. No hay bloqueo por tiempo.
+- Por diligencia: Pista 1 = conceptual (qué cláusula y por qué). Pista 2 = esqueleto con `___`, solo después de la P1.
+  Las pistas no cuestan vida. Estrellas del expediente = las de la diligencia con más pistas usadas
+  (0 → 3★, 1 → 2★, 2 → 1★). Se guarda la mejor.
 - Rango = suma de las mejores estrellas: 0–5 Aprendiz, 6–10 Detective Jr, 11–15 Inspector SQL.
 - Racha: +1 por cada día calendario local con al menos un caso resuelto (repetir uno ya resuelto cuenta).
   Saltarse un día la reinicia.
 - Desbloqueo secuencial 01 → 05. El progreso del intento en curso (vidas y pistas usadas) persiste al recargar.
 
 ## 6. Contenido de los niveles
-- Solo cláusulas de la Sección 2. Fuera de alcance: `JOIN`, subconsultas, funciones de ventana.
+- Solo cláusulas de la Sección 2 (lista en el PRD §3). Fuera de alcance: `JOIN`, subconsultas, funciones de ventana.
+- Una empresa ficticia (Grupo Meridiano S.A.C.), 1 tabla principal por expediente, montos `REAL` en soles (`S/`).
 - Cada nivel debe pasar `scripts/validate-levels.mjs` antes de hacer commit (lo exige el hook `pre-commit`).
 - Los datos son ficticios. No usar nombres reales de empresas ni personas públicas.

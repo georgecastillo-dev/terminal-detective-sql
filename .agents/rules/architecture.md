@@ -26,9 +26,11 @@ src/ui/  ──►  src/state/  ──►  src/engine/  ──►  vendor/sql.js
 - `createDatabase(SQL, level) → db` — DDL/DML del nivel en una base nueva en memoria.
 - `runQuery(db, sql) → { ok, columns: string[], rows: any[][], error?: { code, messageEs }, warnings: string[] }`
   - `error.code` ∈ `BLOCKED_STATEMENT | MULTI_STATEMENT | SYNTAX | NO_SUCH_COLUMN | NO_SUCH_TABLE | TSQL_INCOMPATIBLE | EMPTY | UNKNOWN`
-- `validate(result, level) → { verdict: 'correct'|'wrong'|'invalid', diagnosticsEs: string[] }`
+- `validate(result, diligence) → { verdict: 'correct'|'wrong'|'invalid', diagnosticsEs: string[] }`
+  (`diligence` = `{ expectedResult, requiredClauses, requireOrder, orderBy }` de una diligencia del nivel)
 - Acciones mínimas del store: `OPEN_CASE, START_INVESTIGATION, SET_INPUT_MODE, SET_TAB, SUBMIT_RESULT,
-  USE_HINT, RESET_CASE, ACK_COMPROMISED`.
+  USE_HINT, RESET_CASE, ACK_COMPROMISED`. `SUBMIT_RESULT` con `correct` avanza a la siguiente diligencia o cierra
+  el expediente.
 - Estado serializable (JSON). Clave única `td_sql_v1` con `schemaVersion`; si la versión no coincide, se migra
   o se reinicia sin romper la app.
 
