@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manual de Campo — Filtrando pistas con WHERE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#111315',
+        'surface': '#1A1D21',
+        'surface-alt': '#15181C',
+        'surface-inset': '#0C0E10',
+        'terminal-inset': '#0B0D0F',
+        'surface-highlight': '#162A22',
+        'border': '#2E343B',
+        'primary': '#F2A93B',
+        'on-primary': '#111315',
+        'primary-muted': '#2A1800',
+        'secondary': '#3DDC97',
+        'on-secondary': '#111315',
+        'error': '#E85D5D',
+        'on-surface': '#E6E8EB',
+        'on-surface-muted': '#8B949E',
+        'shadow-hard': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '2px',
+        'md': '2px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-x': '16px',
+      },
+      fontFamily: {
+        'headline': ['"IBM Plex Mono"', 'sans-serif'],
+        'title': ['"IBM Plex Mono"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'code': ['"IBM Plex Mono"', 'monospace'],
+        'label': ['"IBM Plex Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'code-md': ['13px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '15px', letterSpacing: '0.7px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '80ms',
+        'keycap-press': '60ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'keycap-press': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'linear',
+        'keycap-press': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .keycap-shadow {
+      box-shadow: 2px 2px 0px #000000;
+    }
+    .keycap-shadow:active {
+      box-shadow: 1px 1px 0px #000000;
+      transform: translate(1px, 1px);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased">
+  <div class="w-full max-w-md mx-auto min-h-[884px] flex flex-col bg-background border-x border-border" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 1. Top Navigation Bar -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border px-page-x py-md flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm min-w-0">
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Volver al mapa de casos" class="inline-flex items-center justify-center w-8 h-8 shrink-0 bg-surface text-on-surface border border-border rounded-sm hover:border-primary hover:text-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+        </button>
+
+        <!-- COMPONENT: badge-numeric -->
+        <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center bg-surface border border-border rounded-sm px-sm py-xs font-label text-label-sm text-on-surface whitespace-nowrap">
+          <span data-design-text-token="label-sm">SECCIÓN 02 // NIVEL 04</span>
+        </span>
+      </div>
+
+      <!-- Segmented 4-block progress indicator (2 filled in amber) -->
+      <div class="flex items-center gap-xs shrink-0" role="progressbar" aria-valuenow="2" aria-valuemin="0" aria-valuemax="4" aria-label="Progreso de lección: 2 de 4">
+        <span class="w-3.5 h-2 bg-primary border border-primary rounded-sm"></span>
+        <span class="w-3.5 h-2 bg-primary border border-primary rounded-sm"></span>
+        <span class="w-3.5 h-2 bg-surface border border-border rounded-sm"></span>
+        <span class="w-3.5 h-2 bg-surface border border-border rounded-sm"></span>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 flex flex-col gap-lg px-page-x py-lg pb-2xl">
+
+      <!-- 2. Lesson Header Block -->
+      <section class="flex flex-col items-start gap-sm">
+        <!-- COMPONENT: badge-status -->
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center bg-primary-muted border border-primary rounded-sm px-sm py-xs font-label text-label-sm text-primary uppercase">
+          <span data-design-text-token="label-sm">MANUAL DE CAMPO — LECCIÓN PREVIA</span>
+        </span>
+
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">
+          Filtrando pistas con WHERE
+        </h1>
+      </section>
+
+      <!-- 3. Core Concept Card -->
+      <!-- COMPONENT: card-elevated -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-border rounded-sm p-lg flex flex-col gap-sm">
+        <header class="flex items-center justify-between gap-sm">
+          <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-primary uppercase">
+            CONCEPTO CLAVE
+          </h2>
+          <span data-design-text-token="code-sm" class="font-code text-code-sm text-on-surface-muted">
+            [REF-04]
+          </span>
+        </header>
+        <div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+            Usa <span class="font-code text-secondary">WHERE</span> para filtrar registros exactos y descartar ruido en una base de datos.
+          </p>
+        </div>
+      </article>
+
+      <!-- 4. Syntax Anatomy Box -->
+      <!-- COMPONENT: card-action -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-border rounded-sm p-lg flex flex-col gap-md">
+        <header class="flex items-center justify-between gap-sm">
+          <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-muted uppercase">
+            ANATOMÍA DE SINTAXIS
+          </h2>
+          <span data-design-text-token="code-sm" class="font-code text-code-sm text-secondary">
+            SQL // 1988
+          </span>
+        </header>
+
+        <!-- Darker inset #0C0E10 code block -->
+        <div class="bg-surface-inset border border-border rounded-sm p-md overflow-x-auto">
+          <pre class="font-code text-code-md text-on-surface m-0"><code><span class="text-secondary font-bold">SELECT</span> sospechoso, monto
+<span class="text-secondary font-bold">FROM</span> transacciones
+<span class="text-primary font-bold">WHERE</span> monto &gt; <span class="text-secondary">5000</span>;</code></pre>
+        </div>
+
+        <!-- 3 compact horizontal callout tags translating each keyword into Spanish -->
+        <footer class="flex flex-wrap gap-sm">
+          <span class="inline-flex items-center bg-surface-inset border border-border rounded-sm px-sm py-xs font-code text-code-sm text-on-surface">
+            <span data-design-text-token="code-sm"><span class="text-secondary">SELECT</span> → Elige columnas</span>
+          </span>
+          <span class="inline-flex items-center bg-surface-inset border border-border rounded-sm px-sm py-xs font-code text-code-sm text-on-surface">
+            <span data-design-text-token="code-sm"><span class="text-secondary">FROM</span> → Tabla origen</span>
+          </span>
+          <span class="inline-flex items-center bg-surface-inset border border-border rounded-sm px-sm py-xs font-code text-code-sm text-on-surface">
+            <span data-design-text-token="code-sm"><span class="text-primary">WHERE</span> → Filtra filas según una condición</span>
+          </span>
+        </footer>
+      </article>
+
+      <!-- 5. Mini Visual Example -->
+      <section class="flex flex-col gap-sm">
+        <div class="flex items-center justify-between gap-sm">
+          <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-muted uppercase">
+            RESULTADO EN EVIDENCIA
+          </h2>
+          <span data-design-text-token="code-sm" class="font-code text-code-sm text-secondary">
+            1 COINCIDENCIA
+          </span>
+        </div>
+
+        <!-- COMPONENT: table-standard -->
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full bg-surface border border-border rounded-sm overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-inset border-b border-border">
+              <tr>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-muted uppercase">
+                  <span data-design-text-token="label-sm">sospechoso</span>
+                </th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-muted uppercase text-right">
+                  <span data-design-text-token="label-sm">monto</span>
+                </th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-muted uppercase text-right">
+                  <span data-design-text-token="label-sm">estado</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              <tr class="bg-surface">
+                <td class="px-md py-sm font-code text-code-md text-on-surface-muted">
+                  <span data-design-text-token="code-md">L. Navarro</span>
+                </td>
+                <td class="px-md py-sm font-code text-code-md text-on-surface-muted text-right tabular-nums">
+                  <span data-design-text-token="code-md">$1,250</span>
+                </td>
+                <td class="px-md py-sm font-code text-code-sm text-on-surface-muted text-right">
+                  <span data-design-text-token="code-sm">DESCARTADO</span>
+                </td>
+              </tr>
+              <tr class="bg-surface-highlight">
+                <td class="px-md py-sm font-code text-code-md text-secondary">
+                  <span data-design-text-token="code-md">V. Mendoza</span>
+                </td>
+                <td class="px-md py-sm font-code text-code-md text-secondary text-right tabular-nums">
+                  <span data-design-text-token="code-md">$8,400</span>
+                </td>
+                <td class="px-md py-sm font-code text-code-sm text-secondary text-right">
+                  <span data-design-text-token="code-sm">COINCIDE</span>
+                </td>
+              </tr>
+              <tr class="bg-surface">
+                <td class="px-md py-sm font-code text-code-md text-on-surface-muted">
+                  <span data-design-text-token="code-md">C. Salgado</span>
+                </td>
+                <td class="px-md py-sm font-code text-code-md text-on-surface-muted text-right tabular-nums">
+                  <span data-design-text-token="code-md">$3,900</span>
+                </td>
+                <td class="px-md py-sm font-code text-code-sm text-on-surface-muted text-right">
+                  <span data-design-text-token="code-sm">DESCARTADO</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 6. Sticky Bottom Action Bar -->
+    <footer class="sticky bottom-0 z-20 bg-background border-t border-border px-page-x py-md">
+      <!-- COMPONENT: button-primary -->
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-sm bg-primary text-on-primary border border-shadow-hard rounded-sm px-lg py-md font-label text-label-lg uppercase tracking-wider keycap-shadow transition-transform duration-keycap-press ease-keycap-press cursor-pointer">
+        <span data-design-text-token="label-lg">[ INICIAR INVESTIGACIÓN → ]</span>
+      </button>
+    </footer>
+
+  </div>
+
+
+</body></html>

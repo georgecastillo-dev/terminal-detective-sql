@@ -1,0 +1,464 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terminal Detective — Expediente #04</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#111315',
+        'surface': '#1A1D21',
+        'surface-alt': '#15181C',
+        'surface-inset': '#0C0E10',
+        'terminal-inset': '#0B0D0F',
+        'surface-highlight': '#162A22',
+        'border': '#2E343B',
+        'primary': '#F2A93B',
+        'on-primary': '#111315',
+        'primary-muted': '#2A1800',
+        'secondary': '#3DDC97',
+        'on-secondary': '#111315',
+        'error': '#E85D5D',
+        'on-surface': '#E6E8EB',
+        'on-surface-muted': '#8B949E',
+        'shadow-hard': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '2px',
+        'md': '2px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-x': '16px',
+      },
+      fontFamily: {
+        'headline': ['"IBM Plex Mono"', 'sans-serif'],
+        'title': ['"IBM Plex Mono"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'code': ['"IBM Plex Mono"', 'monospace'],
+        'label': ['"IBM Plex Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'code-md': ['13px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '15px', letterSpacing: '0.7px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '80ms',
+        'keycap-press': '60ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'keycap-press': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'linear',
+        'keycap-press': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .keycap-shadow {
+      box-shadow: 2px 2px 0px #000000;
+    }
+    .keycap-shadow:active {
+      box-shadow: 1px 1px 0px #000000;
+      transform: translate(1px, 1px);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Top Retro HUD Bar -->
+    <header class="bg-surface border-b border-border px-page-x lg:px-xl py-md">
+      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-md">
+
+        <!-- Left: App Title + Case ID -->
+        <div class="flex flex-wrap items-center gap-md">
+          <div class="flex items-center gap-sm">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Terminal en línea" class="inline-block w-2 h-2 bg-secondary rounded-sm shrink-0"></span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-primary tracking-wider">
+              TERMINAL_DETECTIVE v1.0
+            </span>
+          </div>
+          <span class="hidden sm:inline font-code text-code-sm text-on-surface-muted">|</span>
+          <!-- COMPONENT: badge-numeric -->
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center bg-surface-inset border border-border rounded-sm px-sm py-xs font-label text-label-sm text-on-surface">
+            <span data-design-text-token="label-sm">EXPEDIENTE #04: Fuga en Caja Chica</span>
+          </span>
+        </div>
+
+        <!-- Center: Mode Toggle Switch -->
+        <div class="flex items-center">
+          <div class="inline-flex items-center bg-terminal-inset border border-border rounded-sm p-xs gap-xs" role="group" aria-label="Modo de entrada SQL">
+            <button id="mode-bloques" type="button" onclick="setInputMode(&#39;bloques&#39;)" class="px-sm py-xs rounded-sm font-label text-label-sm bg-primary text-on-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span data-design-text-token="label-sm">[ BLOQUES ]</span>
+            </button>
+            <span class="font-code text-code-sm text-border" aria-hidden="true">|</span>
+            <button id="mode-teclado" type="button" onclick="setInputMode(&#39;teclado&#39;)" class="px-sm py-xs rounded-sm font-label text-label-sm bg-transparent text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span data-design-text-token="label-sm">[ TECLADO ]</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Integrity Blocks, Rank Badge, Hint Button -->
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-sm">
+          <div class="inline-flex items-center gap-sm bg-terminal-inset border border-border rounded-sm px-sm py-xs" aria-label="Integridad: 3 de 3">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">INTEGRIDAD:</span>
+            <span class="inline-flex items-center gap-xs" aria-hidden="true">
+              <span class="inline-block w-2.5 h-2.5 bg-error rounded-sm"></span>
+              <span class="inline-block w-2.5 h-2.5 bg-error rounded-sm"></span>
+              <span class="inline-block w-2.5 h-2.5 bg-error rounded-sm"></span>
+            </span>
+          </div>
+
+          <!-- COMPONENT: badge-status -->
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center bg-primary-muted border border-primary rounded-sm px-sm py-xs font-label text-label-sm text-primary uppercase">
+            <span data-design-text-token="label-sm">DETECTIVE JR</span>
+          </span>
+
+          <button type="button" onclick="toggleHint()" class="inline-flex items-center bg-surface-inset text-on-surface-muted border border-border rounded-sm px-sm py-xs font-label text-label-sm hover:border-primary hover:text-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span data-design-text-token="label-sm">[ ? PISTA ]</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workbench (35% Left / 65% Right on Desktop, Stacked on Mobile) -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-page-x lg:px-xl py-lg grid grid-cols-1 lg:grid-cols-[35%_1fr] gap-lg items-start">
+
+      <!-- 2. Left Column: Case Dossier & Schema -->
+      <aside class="flex flex-col gap-lg">
+
+        <!-- Top Panel: OBJETIVO DEL CASO -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-border rounded-sm p-lg flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm border-b border-border pb-sm">
+            <h1 data-design-text-token="title-sm" class="font-title text-title-sm text-primary uppercase">
+              OBJETIVO DEL CASO
+            </h1>
+            <span data-design-text-token="code-sm" class="font-code text-code-sm text-on-surface-muted">
+              [CASO-04]
+            </span>
+          </header>
+          <div class="flex flex-col gap-sm">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+              Encuentra todas las transacciones del departamento de <span class="font-code text-secondary">&#39;Logística&#39;</span> mayores a <span class="font-code text-primary">S/ 5,000</span> ordenadas de mayor a menor.
+            </p>
+            <div id="case-hint" hidden class="bg-terminal-inset border border-primary rounded-sm p-sm">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary">
+                Pista: Combina <span class="font-code">AND monto &gt; 5000</span> con <span class="font-code">ORDER BY monto DESC</span>.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bottom Panel: ESQUEMA DE BASE DE DATOS -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-border rounded-sm p-lg flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm border-b border-border pb-sm">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-muted uppercase">
+              ESQUEMA DE BASE DE DATOS
+            </h2>
+            <span data-design-text-token="code-sm" class="font-code text-code-sm text-secondary">
+              1 TABLA
+            </span>
+          </header>
+
+          <!-- Collapsible Flat Table Card -->
+          <div class="bg-terminal-inset border border-border rounded-sm overflow-hidden">
+            <button id="schema-toggle-btn" type="button" aria-expanded="true" aria-controls="schema-columns" onclick="toggleSchema()" class="w-full px-md py-sm bg-surface-alt border-b border-border flex items-center justify-between gap-sm hover:text-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">table_rows</span>
+                <span data-design-text-token="code-md" class="font-code text-code-md text-on-surface">transacciones</span>
+              </span>
+              <span id="schema-chevron" class="material-symbols-outlined text-headline-md text-on-surface-muted" aria-hidden="true">expand_less</span>
+            </button>
+
+            <div id="schema-columns" class="p-md flex flex-wrap gap-sm">
+              <button type="button" onclick="appendToken(&#39;id&#39;)" class="bg-surface border border-border rounded-sm px-sm py-xs font-code text-code-sm text-on-surface hover:border-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span data-design-text-token="code-sm">id <span class="text-on-surface-muted">(INT)</span></span>
+              </button>
+              <button type="button" onclick="appendToken(&#39;fecha&#39;)" class="bg-surface border border-border rounded-sm px-sm py-xs font-code text-code-sm text-on-surface hover:border-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span data-design-text-token="code-sm">fecha <span class="text-on-surface-muted">(TEXT)</span></span>
+              </button>
+              <button type="button" onclick="appendToken(&#39;departamento&#39;)" class="bg-surface border border-border rounded-sm px-sm py-xs font-code text-code-sm text-on-surface hover:border-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span data-design-text-token="code-sm">departamento <span class="text-on-surface-muted">(TEXT)</span></span>
+              </button>
+              <button type="button" onclick="appendToken(&#39;monto&#39;)" class="bg-surface border border-border rounded-sm px-sm py-xs font-code text-code-sm text-secondary hover:border-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span data-design-text-token="code-sm">monto <span class="text-on-surface-muted">(REAL)</span></span>
+              </button>
+              <button type="button" onclick="appendToken(&#39;responsable&#39;)" class="bg-surface border border-border rounded-sm px-sm py-xs font-code text-code-sm text-on-surface hover:border-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span data-design-text-token="code-sm">responsable <span class="text-on-surface-muted">(TEXT)</span></span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+      </aside>
+
+      <!-- 3. Right Column: Interactive SQL Terminal & Output -->
+      <section class="flex flex-col gap-lg">
+
+        <!-- Top Area: CONSOLA SQL -->
+        <!-- COMPONENT: card-action -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-border rounded-sm p-lg flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm border-b border-border pb-sm">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-primary uppercase">
+              CONSOLA SQL
+            </h2>
+            <span id="console-mode-label" data-design-text-token="code-sm" class="font-code text-code-sm text-on-surface-muted">
+              MODO: BLOQUES
+            </span>
+          </header>
+
+          <!-- Active Query Display Box (#0B0D0F) with Line Numbers & Amber Block Cursor -->
+          <div class="bg-terminal-inset border border-border rounded-sm p-md flex gap-md overflow-x-auto">
+            <div class="flex flex-col font-code text-code-md text-on-surface-muted select-none text-right shrink-0" aria-hidden="true">
+              <span>01</span>
+              <span>02</span>
+              <span>03</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <pre id="query-display" class="font-code text-code-md text-on-surface m-0 whitespace-pre-wrap break-words"><span class="text-secondary font-bold">SELECT</span> * <span class="text-secondary font-bold">FROM</span> transacciones
+<span class="text-primary font-bold">WHERE</span> departamento = <span class="text-secondary">&#39;Logística&#39;</span> <span class="text-primary font-bold">AND</span> <span id="query-tail" class="text-on-surface"></span><span class="inline-block w-2 h-4 bg-primary align-middle ml-xs" aria-hidden="true"></span></pre>
+            </div>
+          </div>
+
+          <!-- Optional Keyboard Input (shown when [ TECLADO ] mode is active) -->
+          <div id="keyboard-input-wrap" hidden class="flex flex-col gap-xs">
+            <label for="sql-keyboard-input" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">
+              ENTRADA DIRECTA
+            </label>
+            <input id="sql-keyboard-input" type="text" value="monto &gt; 5000 ORDER BY monto DESC;" oninput="syncKeyboardInput(this.value)" class="w-full bg-terminal-inset border border-border rounded-sm px-md py-sm font-code text-code-md text-on-surface focus:border-primary focus:ring-0">
+          </div>
+
+          <!-- Tactile SQL Chip Bank -->
+          <div id="chip-bank" class="flex flex-wrap gap-sm" aria-label="Banco de bloques SQL">
+            <button type="button" onclick="appendToken(&#39;SELECT&#39;)" class="bg-surface-alt border border-border rounded-sm px-sm py-xs font-code text-code-sm text-secondary keycap-shadow hover:border-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span data-design-text-token="code-sm">[ SELECT ]</span>
+            </button>
+            <button type="button" onclick="appendToken(&#39;FROM&#39;)" class="bg-surface-alt border border-border rounded-sm px-sm py-xs font-code text-code-sm text-secondary keycap-shadow hover:border-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span data-design-text-token="code-sm">[ FROM ]</span>
+            </button>
+            <button type="button" onclick="appendToken(&#39;WHERE&#39;)" class="bg-surface-alt border border-border rounded-sm px-sm py-xs font-code text-code-sm text-primary keycap-shadow hover:border-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span data-design-text-token="code-sm">[ WHERE ]</span>
+            </button>
+            <button type="button" onclick="appendToken(&#39;AND&#39;)" class="bg-surface-alt border border-border rounded-sm px-sm py-xs font-code text-code-sm text-primary keycap-shadow hover:border-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span data-design-text-token="code-sm">[ AND ]</span>
+            </button>
+            <button type="button" onclick="appendToken(&#39;ORDER BY&#39;)" class="bg-surface-alt border border-border rounded-sm px-sm py-xs font-code text-code-sm text-primary keycap-shadow hover:border-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span data-design-text-token="code-sm">[ ORDER BY ]</span>
+            </button>
+            <button type="button" onclick="appendToken(&#39;DESC&#39;)" class="bg-surface-alt border border-border rounded-sm px-sm py-xs font-code text-code-sm text-secondary keycap-shadow hover:border-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span data-design-text-token="code-sm">[ DESC ]</span>
+            </button>
+            <button type="button" onclick="appendToken(&#39;&gt;&#39;)" class="bg-surface-alt border border-border rounded-sm px-sm py-xs font-code text-code-sm text-on-surface keycap-shadow hover:border-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span data-design-text-token="code-sm">[ &gt; ]</span>
+            </button>
+            <button type="button" onclick="appendToken(&#39;5000&#39;)" class="bg-surface-alt border border-border rounded-sm px-sm py-xs font-code text-code-sm text-secondary keycap-shadow hover:border-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span data-design-text-token="code-sm">[ 5000 ]</span>
+            </button>
+          </div>
+
+          <!-- Action Row -->
+          <footer class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-md pt-sm border-t border-border">
+            <button type="button" onclick="clearQuery()" class="inline-flex items-center justify-center bg-transparent text-on-surface border border-border rounded-sm px-lg py-md font-label text-label-lg uppercase tracking-wider hover:border-primary hover:text-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span data-design-text-token="label-lg">[ LIMPIAR ]</span>
+            </button>
+
+            <!-- COMPONENT: button-primary -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="executeQuery()" class="inline-flex items-center justify-center gap-sm bg-primary text-on-primary border border-shadow-hard rounded-sm px-lg py-md font-label text-label-lg uppercase tracking-wider keycap-shadow transition-transform duration-keycap-press ease-keycap-press cursor-pointer">
+              <span data-design-text-token="label-lg">[ ▶ EJECUTAR QUERY ]</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Bottom Area: RESULTADO DE CONSULTA — 3 FILAS -->
+        <article class="bg-surface border border-border rounded-sm overflow-hidden flex flex-col">
+          <header class="px-md lg:px-lg py-md border-b border-border flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface uppercase text-balance">
+              RESULTADO DE CONSULTA — 3 FILAS
+            </h2>
+            <span data-design-text-token="code-sm" class="font-code text-code-sm text-on-surface-muted shrink-0">
+              transacciones
+            </span>
+          </header>
+
+          <!-- COMPONENT: table-standard -->
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-terminal-inset border-b border-border">
+                <tr>
+                  <th scope="col" class="px-md lg:px-lg py-sm font-label text-label-sm text-on-surface-muted uppercase">
+                    <span data-design-text-token="label-sm">id</span>
+                  </th>
+                  <th scope="col" class="px-md lg:px-lg py-sm font-label text-label-sm text-on-surface-muted uppercase">
+                    <span data-design-text-token="label-sm">fecha</span>
+                  </th>
+                  <th scope="col" class="px-md lg:px-lg py-sm font-label text-label-sm text-on-surface-muted uppercase">
+                    <span data-design-text-token="label-sm">responsable</span>
+                  </th>
+                  <th scope="col" class="px-md lg:px-lg py-sm font-label text-label-sm text-on-surface-muted uppercase text-right">
+                    <span data-design-text-token="label-sm">monto</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr class="bg-surface-alt">
+                  <td class="px-md lg:px-lg py-sm font-code text-code-md text-on-surface-muted tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="code-md">104</span>
+                  </td>
+                  <td class="px-md lg:px-lg py-sm font-code text-code-md text-on-surface tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="code-md">2026-11-14</span>
+                  </td>
+                  <td class="px-md lg:px-lg py-sm font-code text-code-md text-on-surface whitespace-nowrap">
+                    <span data-design-text-token="code-md">V. Mendoza</span>
+                  </td>
+                  <td class="px-md lg:px-lg py-sm font-code text-code-md text-primary text-right tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="code-md">S/ 8,450.00</span>
+                  </td>
+                </tr>
+                <tr class="bg-surface">
+                  <td class="px-md lg:px-lg py-sm font-code text-code-md text-on-surface-muted tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="code-md">109</span>
+                  </td>
+                  <td class="px-md lg:px-lg py-sm font-code text-code-md text-on-surface tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="code-md">2026-11-18</span>
+                  </td>
+                  <td class="px-md lg:px-lg py-sm font-code text-code-md text-on-surface whitespace-nowrap">
+                    <span data-design-text-token="code-md">R. Quispe</span>
+                  </td>
+                  <td class="px-md lg:px-lg py-sm font-code text-code-md text-primary text-right tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="code-md">S/ 6,200.00</span>
+                  </td>
+                </tr>
+                <tr class="bg-surface-alt">
+                  <td class="px-md lg:px-lg py-sm font-code text-code-md text-on-surface-muted tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="code-md">112</span>
+                  </td>
+                  <td class="px-md lg:px-lg py-sm font-code text-code-md text-on-surface tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="code-md">2026-11-21</span>
+                  </td>
+                  <td class="px-md lg:px-lg py-sm font-code text-code-md text-on-surface whitespace-nowrap">
+                    <span data-design-text-token="code-md">M. Paredes</span>
+                  </td>
+                  <td class="px-md lg:px-lg py-sm font-code text-code-md text-primary text-right tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="code-md">S/ 12,900.00</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Bottom Status Bar in Terminal Mint -->
+          <footer class="bg-surface-highlight border-t border-border px-lg py-sm flex items-center gap-sm">
+            <span id="query-status" data-design-text-token="code-sm" class="font-code text-code-sm text-secondary">
+              ✓ CONSULTA VÁLIDA — Revisa si el orden cumple con el expediente.
+            </span>
+          </footer>
+        </article>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function setInputMode(mode) {
+      var btnBloques = document.getElementById('mode-bloques');
+      var btnTeclado = document.getElementById('mode-teclado');
+      var keyboardWrap = document.getElementById('keyboard-input-wrap');
+      var chipBank = document.getElementById('chip-bank');
+      var modeLabel = document.getElementById('console-mode-label');
+
+      if (mode === 'teclado') {
+        btnTeclado.className = 'px-sm py-xs rounded-sm font-label text-label-sm bg-primary text-on-primary transition-colors duration-state-change ease-state-change cursor-pointer';
+        btnBloques.className = 'px-sm py-xs rounded-sm font-label text-label-sm bg-transparent text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change cursor-pointer';
+        keyboardWrap.hidden = false;
+        chipBank.hidden = true;
+        modeLabel.textContent = 'MODO: TECLADO';
+      } else {
+        btnBloques.className = 'px-sm py-xs rounded-sm font-label text-label-sm bg-primary text-on-primary transition-colors duration-state-change ease-state-change cursor-pointer';
+        btnTeclado.className = 'px-sm py-xs rounded-sm font-label text-label-sm bg-transparent text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change cursor-pointer';
+        keyboardWrap.hidden = true;
+        chipBank.hidden = false;
+        modeLabel.textContent = 'MODO: BLOQUES';
+      }
+    }
+
+    function toggleHint() {
+      var hint = document.getElementById('case-hint');
+      hint.hidden = !hint.hidden;
+    }
+
+    function toggleSchema() {
+      var cols = document.getElementById('schema-columns');
+      var btn = document.getElementById('schema-toggle-btn');
+      var chevron = document.getElementById('schema-chevron');
+      var isHidden = cols.hidden;
+      cols.hidden = !isHidden;
+      btn.setAttribute('aria-expanded', String(isHidden));
+      chevron.textContent = isHidden ? 'expand_less' : 'expand_more';
+    }
+
+    function appendToken(token) {
+      var tail = document.getElementById('query-tail');
+      var current = tail.textContent;
+      tail.textContent = current ? current + ' ' + token : token;
+    }
+
+    function syncKeyboardInput(val) {
+      document.getElementById('query-tail').textContent = val;
+    }
+
+    function clearQuery() {
+      document.getElementById('query-tail').textContent = '';
+      var input = document.getElementById('sql-keyboard-input');
+      if (input) input.value = '';
+    }
+
+    function executeQuery() {
+      var status = document.getElementById('query-status');
+      status.textContent = '✓ CONSULTA EJECUTADA — 3 registros de Logística listados.';
+    }
+  </script>
+
+
+</body></html>
