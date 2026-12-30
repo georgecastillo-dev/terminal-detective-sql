@@ -76,7 +76,7 @@ flowchart LR
 | Mayúsculas/minúsculas | Los datos se diseñan para que `=` y `LIKE` den el mismo resultado en ambos motores (sin diferencias solo de mayúsculas, sin tildes en los patrones `LIKE`) |
 | `AVG` | Solo sobre columnas `REAL` (en SQL Server, `AVG` sobre `INT` trunca el resultado) |
 | Prohibido en el contenido | `LIMIT`, `TOP`, `||`, `[col]`, `N'..'`, funciones exclusivas de un motor, alias en WHERE/GROUP BY/HAVING |
-| Tipos | Montos `REAL` en soles (se comparan con 2 decimales), fechas `TEXT` ISO `YYYY-MM-DD` |
+| Tipos | Montos `REAL` en soles (se comparan con 2 decimales), textos `VARCHAR(n)` y fechas `VARCHAR(10)` ISO `YYYY-MM-DD` (afinidad TEXT en SQLite; el tipo `TEXT` se prohíbe porque en SQL Server no admite `=`, `ORDER BY` ni `GROUP BY`). Ver `docs/level-schema.md` |
 
 ### 5.2 Seguridad
 Se acepta una sola sentencia `SELECT`/`WITH`. Todo lo demás se rechaza sin costo. La base se recrea limpia en

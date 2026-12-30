@@ -31,8 +31,9 @@ description: Aplicar al tocar src/engine/, src/state/, src/data/levels/, scripts
 - **Alias en `WHERE`/`GROUP BY`/`HAVING`** (SQLite los acepta, T-SQL no): warning sin costo con `[ NOTA T-SQL ]`.
 - **Mayúsculas/minúsculas:** los datos se diseñan para que `=` y `LIKE` den el mismo resultado en ambos motores
   (no hay valores que difieran solo por mayúsculas ni tildes en los patrones `LIKE`). El validador de niveles lo verifica.
-- Los decimales se guardan como `REAL` y se redondean a 2 decimales al comparar y mostrar. Las fechas son
-  `TEXT` en ISO `YYYY-MM-DD`.
+- Los decimales se guardan como `REAL` y se redondean a 2 decimales al comparar y mostrar. Los textos se declaran
+  `VARCHAR(n)` y las fechas `VARCHAR(10)` en ISO `YYYY-MM-DD` (nunca `TEXT`: en SQL Server no admite `=` ni
+  `ORDER BY`). Contrato completo en `docs/level-schema.md`.
 
 ## 3. Validador pedagógico (`query-validator.js`)
 Se valida **por diligencia** (cada expediente tiene 2 o 3). Orden de evaluación:
