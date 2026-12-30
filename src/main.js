@@ -183,4 +183,15 @@ async function bootstrap() {
   }
 }
 
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {
+      // Fallo silencioso en entornos sin soporte SW; la app sigue operando
+    });
+  });
+}
+
+registerServiceWorker();
 bootstrap();
