@@ -1,0 +1,118 @@
+{
+  "levelSchemaVersion": 1,
+  "id": "04",
+  "order": 4,
+  "slug": "group-by",
+  "titleEs": "Cuentas por departamento",
+  "clauseFocus": ["GROUP BY", "COUNT", "SUM", "AVG"],
+  "estimatedMinutes": 9,
+  "narrative": {
+    "briefingEs": "Contabilidad entregó el registro detallado de gastos del mes. Agrupa los registros por área para detectar qué departamento rompe el presupuesto.",
+    "closingEs": "Contabilidad duplica en promedio y monto total a las áreas operativas. Solo falta auditar los pagos directos de caja chica."
+  },
+  "manual": {
+    "refCode": "REF-04",
+    "titleEs": "Resumiendo evidencia con GROUP BY",
+    "conceptEs": "Usa GROUP BY para agrupar filas con el mismo valor y aplicar agregados como COUNT, SUM, AVG, MIN y MAX sobre cada grupo.",
+    "syntax": {
+      "query": "SELECT departamento, SUM(monto) AS monto_total\nFROM gastos\nGROUP BY departamento;",
+      "anatomy": [
+        { "keyword": "GROUP BY", "functionEs": "Agrupa filas que comparten un mismo valor" },
+        { "keyword": "SUM", "functionEs": "Suma los valores numéricos de cada grupo" },
+        { "keyword": "AS", "functionEs": "Nombra la columna calculada" }
+      ]
+    },
+    "evidence": {
+      "captionEs": "Resultado en evidencia",
+      "columns": [
+        { "name": "departamento", "type": "text" },
+        { "name": "monto_total", "type": "money" }
+      ],
+      "rows": [
+        { "values": ["Contabilidad", 13200.00], "match": true },
+        { "values": ["Transporte", 4800.00], "match": false },
+        { "values": ["Compras", 3600.00], "match": false }
+      ]
+    },
+    "tsqlNote": "En SQL Server, toda columna del SELECT debe estar en GROUP BY o en un agregado. Además, AVG sobre enteros trunca decimales; aquí monto es REAL."
+  },
+  "database": {
+    "tables": [
+      {
+        "name": "gastos",
+        "descriptionEs": "Registro mensual de gastos rendidos por departamento.",
+        "columns": [
+          { "name": "id", "type": "INTEGER", "descriptionEs": "Código del gasto" },
+          { "name": "fecha", "type": "VARCHAR(10)", "descriptionEs": "Fecha de rendición (AAAA-MM-DD)" },
+          { "name": "departamento", "type": "VARCHAR(30)", "descriptionEs": "Área que reporta el gasto" },
+          { "name": "categoria", "type": "VARCHAR(30)", "descriptionEs": "Tipo de gasto" },
+          { "name": "monto", "type": "REAL", "descriptionEs": "Monto en soles", "money": true }
+        ]
+      }
+    ],
+    "ddl": [
+      "CREATE TABLE gastos (id INTEGER PRIMARY KEY, fecha VARCHAR(10) NOT NULL, departamento VARCHAR(30) NOT NULL, categoria VARCHAR(30) NOT NULL, monto REAL NOT NULL)"
+    ],
+    "dml": [
+      "INSERT INTO gastos (id, fecha, departamento, categoria, monto) VALUES (1, '2026-03-02', 'Contabilidad', 'Auditoria', 4200.00), (2, '2026-03-05', 'Transporte', 'Combustible', 1600.00), (3, '2026-03-07', 'Compras', 'Suministros', 1900.00), (4, '2026-03-10', 'Contabilidad', 'Ajustes', 5100.00), (5, '2026-03-12', 'Ventas', 'Viaticos', 1100.00), (6, '2026-03-15', 'Transporte', 'Mantenimiento', 1800.00), (7, '2026-03-18', 'Contabilidad', 'Consultoria', 3900.00), (8, '2026-03-20', 'Compras', 'Mensajeria', 1700.00), (9, '2026-03-23', 'Transporte', 'Peajes', 1400.00), (10, '2026-03-26', 'Ventas', 'Movilidad', 1500.00)"
+    ]
+  },
+  "diligences": [
+    {
+      "id": "04-D1",
+      "objectiveEs": "Mide primero cuántos registros reportó cada área. Muestra departamento y el conteo con COUNT(*) renombrado como total_gastos desde gastos, agrupando por departamento.",
+      "requiredClauses": ["SELECT", "COUNT", "*", "FROM", "GROUP BY"],
+      "suggestedChips": {
+        "keywords": ["SELECT", "COUNT", "AS", "FROM", "GROUP BY"],
+        "operators": [",", "(", ")", "*"],
+        "literals": [],
+        "aliases": ["total_gastos"]
+      },
+      "hints": [
+        { "type": "conceptual", "textEs": "Usa COUNT(*) para contar filas y agrupa los resultados por departamento con GROUP BY." },
+        { "type": "structural", "textEs": "SELECT departamento, ___(*) AS total_gastos FROM gastos ___ departamento;" }
+      ],
+      "expectedQuery": "SELECT departamento, COUNT(*) AS total_gastos FROM gastos GROUP BY departamento;",
+      "requireOrder": false,
+      "orderBy": []
+    },
+    {
+      "id": "04-D2",
+      "objectiveEs": "Ahora suma el dinero gastado por área. Muestra departamento y la suma de monto renombrada como monto_total desde gastos, agrupando por departamento.",
+      "requiredClauses": ["SELECT", "SUM", "FROM", "GROUP BY"],
+      "suggestedChips": {
+        "keywords": ["SELECT", "SUM", "AS", "FROM", "GROUP BY"],
+        "operators": [",", "(", ")"],
+        "literals": [],
+        "aliases": ["monto_total"]
+      },
+      "hints": [
+        { "type": "conceptual", "textEs": "Aplica SUM sobre la columna monto y agrupa con GROUP BY por departamento." },
+        { "type": "structural", "textEs": "SELECT departamento, ___(monto) AS monto_total FROM gastos ___ departamento;" }
+      ],
+      "expectedQuery": "SELECT departamento, SUM(monto) AS monto_total FROM gastos GROUP BY departamento;",
+      "requireOrder": false,
+      "orderBy": []
+    },
+    {
+      "id": "04-D3",
+      "objectiveEs": "Compara el perfil completo de gasto por área. Muestra departamento, el promedio de monto como promedio, el mínimo como minimo y el máximo como maximo desde gastos, agrupando por departamento y ordenado por departamento de la A a la Z.",
+      "requiredClauses": ["SELECT", "AVG", "MIN", "MAX", "FROM", "GROUP BY", "ORDER BY"],
+      "suggestedChips": {
+        "keywords": ["SELECT", "AVG", "MIN", "MAX", "AS", "FROM", "GROUP BY", "ORDER BY", "ASC"],
+        "operators": [",", "(", ")"],
+        "literals": [],
+        "aliases": ["promedio", "minimo", "maximo"]
+      },
+      "hints": [
+        { "type": "conceptual", "textEs": "Combina AVG, MIN y MAX sobre monto en el mismo SELECT, agrupa por departamento y ordena alfabéticamente." },
+        { "type": "structural", "textEs": "SELECT departamento, ___(monto) AS promedio, MIN(monto) AS minimo, ___(monto) AS maximo FROM gastos GROUP BY departamento ORDER BY departamento ___;" }
+      ],
+      "expectedQuery": "SELECT departamento, AVG(monto) AS promedio, MIN(monto) AS minimo, MAX(monto) AS maximo FROM gastos GROUP BY departamento ORDER BY departamento ASC;",
+      "requireOrder": true,
+      "orderBy": [
+        { "column": "departamento", "direction": "ASC" }
+      ]
+    }
+  ]
+}

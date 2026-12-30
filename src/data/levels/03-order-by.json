@@ -1,0 +1,106 @@
+{
+  "levelSchemaVersion": 1,
+  "id": "03",
+  "order": 3,
+  "slug": "order-by",
+  "titleEs": "Rastro de proveedores",
+  "clauseFocus": ["ORDER BY", "ASC", "DESC", "WHERE"],
+  "estimatedMinutes": 7,
+  "narrative": {
+    "briefingEs": "Compras reporta facturas infladas en el último trimestre. Ordena la lista de proveedores para descubrir quién concentra el mayor monto.",
+    "closingEs": "En Transporte un proveedor duplica al resto y hay montos empatados sospechosos. El siguiente paso es auditar los gastos por departamento."
+  },
+  "manual": {
+    "refCode": "REF-03",
+    "titleEs": "Ordenando la evidencia con ORDER BY",
+    "conceptEs": "Usa ORDER BY para ordenar las filas de menor a mayor (ASC) o de mayor a menor (DESC). Puedes encadenar dos columnas para resolver empates.",
+    "syntax": {
+      "query": "SELECT nombre, monto_total\nFROM proveedores\nORDER BY monto_total DESC, nombre ASC;",
+      "anatomy": [
+        { "keyword": "ORDER BY", "functionEs": "Define las columnas de ordenamiento" },
+        { "keyword": "DESC", "functionEs": "Ordena de mayor a menor" },
+        { "keyword": "ASC", "functionEs": "Ordena de menor a mayor en empates" }
+      ]
+    },
+    "evidence": {
+      "captionEs": "Resultado en evidencia",
+      "columns": [
+        { "name": "nombre", "type": "text" },
+        { "name": "rubro", "type": "text" },
+        { "name": "monto_total", "type": "money" }
+      ],
+      "rows": [
+        { "values": ["Transportes Andino EIRL", "Transporte", 28400.00] },
+        { "values": ["Carga Sur Peru SRL", "Transporte", 14200.00] },
+        { "values": ["Logistica Callao SAC", "Transporte", 14200.00] },
+        { "values": ["Flota Pacifico SAC", "Transporte", 9600.00] }
+      ],
+      "highlightColumns": ["nombre", "monto_total"]
+    },
+    "tsqlNote": "Para quedarte con las primeras filas, SQL Server usa TOP y otros motores LIMIT. En estos expedientes no los necesitas."
+  },
+  "database": {
+    "tables": [
+      {
+        "name": "proveedores",
+        "descriptionEs": "Proveedores activos y facturación trimestral en Grupo Meridiano S.A.C.",
+        "columns": [
+          { "name": "id", "type": "INTEGER", "descriptionEs": "Código del proveedor" },
+          { "name": "nombre", "type": "VARCHAR(60)", "descriptionEs": "Razón social del proveedor" },
+          { "name": "rubro", "type": "VARCHAR(30)", "descriptionEs": "Rubro comercial" },
+          { "name": "ciudad", "type": "VARCHAR(30)", "descriptionEs": "Ciudad de operación" },
+          { "name": "monto_total", "type": "REAL", "descriptionEs": "Total facturado en soles", "money": true }
+        ]
+      }
+    ],
+    "ddl": [
+      "CREATE TABLE proveedores (id INTEGER PRIMARY KEY, nombre VARCHAR(60) NOT NULL, rubro VARCHAR(30) NOT NULL, ciudad VARCHAR(30) NOT NULL, monto_total REAL NOT NULL)"
+    ],
+    "dml": [
+      "INSERT INTO proveedores (id, nombre, rubro, ciudad, monto_total) VALUES (1, 'Transportes Andino EIRL', 'Transporte', 'Lima', 28400.00), (2, 'Logistica Callao SAC', 'Transporte', 'Callao', 14200.00), (3, 'Carga Sur Peru SRL', 'Transporte', 'Lima', 14200.00), (4, 'Flota Pacifico SAC', 'Transporte', 'Lima', 9600.00), (5, 'Papeleria Central SAC', 'Suministros', 'Lima', 6800.00), (6, 'Imprenta Grafica Lima', 'Suministros', 'Lima', 4300.00), (7, 'Seguridad Norte EIRL', 'Servicios', 'Lima', 12500.00), (8, 'Mantenimiento Rimac SAC', 'Servicios', 'Lima', 7900.00)"
+    ]
+  },
+  "diligences": [
+    {
+      "id": "03-D1",
+      "objectiveEs": "Ubica a los proveedores con mayor facturación acumulada. Muestra nombre y monto_total de proveedores, ordenados de mayor a menor monto_total.",
+      "requiredClauses": ["SELECT", "FROM", "ORDER BY", "DESC"],
+      "suggestedChips": {
+        "keywords": ["SELECT", "FROM", "ORDER BY", "DESC"],
+        "operators": [","],
+        "literals": [],
+        "aliases": []
+      },
+      "hints": [
+        { "type": "conceptual", "textEs": "Agrega ORDER BY al final de la consulta e indica DESC para ver los montos más altos primero." },
+        { "type": "structural", "textEs": "SELECT nombre, monto_total FROM proveedores ___ monto_total ___;" }
+      ],
+      "expectedQuery": "SELECT nombre, monto_total FROM proveedores ORDER BY monto_total DESC;",
+      "requireOrder": true,
+      "orderBy": [
+        { "column": "monto_total", "direction": "DESC" }
+      ]
+    },
+    {
+      "id": "03-D2",
+      "objectiveEs": "El rubro de transporte concentra la alerta. Muestra nombre y monto_total de proveedores donde rubro sea 'Transporte', ordenados de mayor a menor monto_total y, en caso de empate, por nombre de la A a la Z.",
+      "requiredClauses": ["SELECT", "FROM", "WHERE", "ORDER BY", "DESC", "ASC"],
+      "suggestedChips": {
+        "keywords": ["SELECT", "FROM", "WHERE", "ORDER BY", "DESC", "ASC"],
+        "operators": [",", "="],
+        "literals": ["'Transporte'"],
+        "aliases": []
+      },
+      "hints": [
+        { "type": "conceptual", "textEs": "Filtra primero con WHERE y luego ordena con ORDER BY indicando dos criterios separados por coma." },
+        { "type": "structural", "textEs": "SELECT nombre, monto_total FROM proveedores WHERE rubro = ___ ORDER BY monto_total ___, nombre ___;" }
+      ],
+      "expectedQuery": "SELECT nombre, monto_total FROM proveedores WHERE rubro = 'Transporte' ORDER BY monto_total DESC, nombre ASC;",
+      "requireOrder": true,
+      "orderBy": [
+        { "column": "monto_total", "direction": "DESC" },
+        { "column": "nombre", "direction": "ASC" }
+      ]
+    }
+  ]
+}

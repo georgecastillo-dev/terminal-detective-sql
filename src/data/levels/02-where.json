@@ -1,0 +1,118 @@
+{
+  "levelSchemaVersion": 1,
+  "id": "02",
+  "order": 2,
+  "slug": "where",
+  "titleEs": "Movimientos fuera de rango",
+  "clauseFocus": ["WHERE", "AND", "IN", "BETWEEN"],
+  "estimatedMinutes": 8,
+  "narrative": {
+    "briefingEs": "El libro de finanzas registra decenas de salidas de dinero en marzo. Filtra el ruido para aislar los movimientos sospechosos.",
+    "closingEs": "Los retiros sin comprobante muestran un patrón claro en Contabilidad. Ahora revisa qué proveedores concentran los pagos más altos."
+  },
+  "manual": {
+    "refCode": "REF-02",
+    "titleEs": "Filtrando pistas con WHERE",
+    "conceptEs": "Usa WHERE para quedarte solo con las filas que cumplen una condición. Combina filtros con AND, IN, BETWEEN e IS NULL para descartar el ruido.",
+    "syntax": {
+      "query": "SELECT responsable, monto\nFROM transacciones\nWHERE departamento = 'Finanzas'\n  AND monto > 5000;",
+      "anatomy": [
+        { "keyword": "WHERE", "functionEs": "Filtra filas según una condición" },
+        { "keyword": "AND", "functionEs": "Exige que se cumplan ambas condiciones" }
+      ]
+    },
+    "evidence": {
+      "captionEs": "Resultado en evidencia",
+      "columns": [
+        { "name": "responsable", "type": "text" },
+        { "name": "departamento", "type": "text" },
+        { "name": "monto", "type": "money" }
+      ],
+      "rows": [
+        { "values": ["Carmen Salgado", "Finanzas", 6200.00], "match": true },
+        { "values": ["Jorge Vargas", "Finanzas", 1800.00], "match": false },
+        { "values": ["Luis Navarro", "Contabilidad", 5400.00], "match": false },
+        { "values": ["Carmen Salgado", "Finanzas", 7500.00], "match": true }
+      ]
+    },
+    "tsqlNote": "En SQL Server los textos siempre van entre comillas simples, nunca entre comillas dobles."
+  },
+  "database": {
+    "tables": [
+      {
+        "name": "transacciones",
+        "descriptionEs": "Registro de salidas de dinero de Grupo Meridiano S.A.C. en marzo.",
+        "columns": [
+          { "name": "id", "type": "INTEGER", "descriptionEs": "Código de la transacción" },
+          { "name": "fecha", "type": "VARCHAR(10)", "descriptionEs": "Fecha del movimiento (AAAA-MM-DD)" },
+          { "name": "responsable", "type": "VARCHAR(60)", "descriptionEs": "Persona que registró la salida" },
+          { "name": "departamento", "type": "VARCHAR(30)", "descriptionEs": "Área asociada al movimiento" },
+          { "name": "monto", "type": "REAL", "descriptionEs": "Monto en soles", "money": true },
+          { "name": "comprobante", "type": "VARCHAR(20)", "descriptionEs": "Número de comprobante o vacío si falta" }
+        ]
+      }
+    ],
+    "ddl": [
+      "CREATE TABLE transacciones (id INTEGER PRIMARY KEY, fecha VARCHAR(10) NOT NULL, responsable VARCHAR(60) NOT NULL, departamento VARCHAR(30) NOT NULL, monto REAL NOT NULL, comprobante VARCHAR(20))"
+    ],
+    "dml": [
+      "INSERT INTO transacciones (id, fecha, responsable, departamento, monto, comprobante) VALUES (101, '2026-03-02', 'Carmen Salgado', 'Finanzas', 6200.00, 'FAC-1041'), (102, '2026-03-03', 'Jorge Vargas', 'Finanzas', 1800.00, 'BOL-2011'), (103, '2026-03-05', 'Luis Navarro', 'Contabilidad', 4800.00, NULL), (104, '2026-03-07', 'Rosa Quispe', 'Compras', 2900.00, 'FAC-1045'), (105, '2026-03-09', 'Luis Navarro', 'Contabilidad', 3250.00, NULL), (106, '2026-03-11', 'Marco Paredes', 'Ventas', 1450.00, NULL), (107, '2026-03-14', 'Carmen Salgado', 'Finanzas', 7500.00, 'FAC-1048'), (108, '2026-03-16', 'Luis Navarro', 'Contabilidad', 5400.00, 'REC-3002'), (109, '2026-03-19', 'Diego Torres', 'Transporte', 850.00, 'BOL-2019'), (110, '2026-03-22', 'Luis Navarro', 'Contabilidad', 2100.00, NULL)"
+    ]
+  },
+  "diligences": [
+    {
+      "id": "02-D1",
+      "objectiveEs": "Revisa primero los retiros fuertes en el área que maneja el efectivo. Muestra responsable y monto de transacciones donde departamento sea 'Finanzas' y monto sea mayor a 5000.",
+      "requiredClauses": ["SELECT", "FROM", "WHERE", "AND"],
+      "suggestedChips": {
+        "keywords": ["SELECT", "FROM", "WHERE", "AND"],
+        "operators": [",", "=", ">"],
+        "literals": ["'Finanzas'", "5000"],
+        "aliases": []
+      },
+      "hints": [
+        { "type": "conceptual", "textEs": "Filtra las filas con WHERE y combina dos condiciones obligatorias usando AND." },
+        { "type": "structural", "textEs": "SELECT responsable, monto FROM transacciones WHERE ___ = 'Finanzas' AND monto > ___;" }
+      ],
+      "expectedQuery": "SELECT responsable, monto FROM transacciones WHERE departamento = 'Finanzas' AND monto > 5000;",
+      "requireOrder": false,
+      "orderBy": []
+    },
+    {
+      "id": "02-D2",
+      "objectiveEs": "Amplía el cerco a las dos áreas con acceso al efectivo. Muestra id, responsable, departamento y monto de transacciones cuyo departamento esté en 'Finanzas' o 'Contabilidad' usando IN.",
+      "requiredClauses": ["SELECT", "FROM", "WHERE", "IN"],
+      "suggestedChips": {
+        "keywords": ["SELECT", "FROM", "WHERE", "IN"],
+        "operators": [",", "(", ")"],
+        "literals": ["'Finanzas'", "'Contabilidad'"],
+        "aliases": []
+      },
+      "hints": [
+        { "type": "conceptual", "textEs": "Usa WHERE junto con IN para comprobar si una columna coincide con una lista de valores." },
+        { "type": "structural", "textEs": "SELECT id, responsable, departamento, monto FROM transacciones WHERE departamento ___ ('Finanzas', ___);" }
+      ],
+      "expectedQuery": "SELECT id, responsable, departamento, monto FROM transacciones WHERE departamento IN ('Finanzas', 'Contabilidad');",
+      "requireOrder": false,
+      "orderBy": []
+    },
+    {
+      "id": "02-D3",
+      "objectiveEs": "Varios retiros medianos carecen de respaldo. Muestra id, responsable, fecha y monto de transacciones con monto entre 1000 y 5000 (inclusive) donde comprobante sea nulo.",
+      "requiredClauses": ["SELECT", "FROM", "WHERE", "BETWEEN", "AND", "IS NULL"],
+      "suggestedChips": {
+        "keywords": ["SELECT", "FROM", "WHERE", "BETWEEN", "AND", "IS NULL"],
+        "operators": [","],
+        "literals": ["1000", "5000"],
+        "aliases": []
+      },
+      "hints": [
+        { "type": "conceptual", "textEs": "Usa BETWEEN para un rango inclusivo y comprueba valores vacíos con IS NULL." },
+        { "type": "structural", "textEs": "SELECT id, responsable, fecha, monto FROM transacciones WHERE monto ___ 1000 AND 5000 AND comprobante ___;" }
+      ],
+      "expectedQuery": "SELECT id, responsable, fecha, monto FROM transacciones WHERE monto BETWEEN 1000 AND 5000 AND comprobante IS NULL;",
+      "requireOrder": false,
+      "orderBy": []
+    }
+  ]
+}

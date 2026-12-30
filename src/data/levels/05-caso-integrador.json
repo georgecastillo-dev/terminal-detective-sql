@@ -1,0 +1,123 @@
+{
+  "levelSchemaVersion": 1,
+  "id": "05",
+  "order": 5,
+  "slug": "caso-integrador",
+  "titleEs": "El faltante de caja chica",
+  "clauseFocus": ["DISTINCT", "LIKE", "GROUP BY", "HAVING"],
+  "estimatedMinutes": 10,
+  "narrative": {
+    "briefingEs": "Llegaste al cuaderno final de caja chica de Grupo Meridiano S.A.C. Usa valores únicos, patrones de texto y totales filtrados para señalar al responsable del faltante.",
+    "closingEs": "Caso resuelto: Luis Navarro, el contador, retiró S/ 8,950.00 en supuestos ajustes de caja chica sin respaldo. Elena Rojas recibe tu informe y cierra el expediente."
+  },
+  "manual": {
+    "refCode": "REF-05",
+    "titleEs": "Cerrando el caso: DISTINCT, LIKE y HAVING",
+    "conceptEs": "Usa DISTINCT para eliminar duplicados, LIKE con % para buscar patrones de texto y HAVING para filtrar grupos después de GROUP BY.",
+    "syntax": {
+      "query": "SELECT responsable, SUM(monto) AS total_retirado\nFROM pagos_caja_chica\nWHERE concepto LIKE '%ajuste%'\nGROUP BY responsable\nHAVING SUM(monto) > 4000;",
+      "anatomy": [
+        { "keyword": "LIKE", "functionEs": "Busca patrones de texto usando % y _" },
+        { "keyword": "GROUP BY", "functionEs": "Agrupa los pagos por responsable" },
+        { "keyword": "HAVING", "functionEs": "Filtra grupos según su valor agregado" }
+      ]
+    },
+    "evidence": {
+      "captionEs": "Resultado en evidencia",
+      "columns": [
+        { "name": "responsable", "type": "text" },
+        { "name": "total_retirado", "type": "money" }
+      ],
+      "rows": [
+        { "values": ["Luis Navarro", 8950.00], "match": true },
+        { "values": ["Marco Paredes", 1950.00], "match": false },
+        { "values": ["Diego Torres", 1200.00], "match": false },
+        { "values": ["Rosa Quispe", 980.00], "match": false }
+      ]
+    },
+    "tsqlNote": "En SQL Server no puedes usar un alias dentro de HAVING: repite la función agregada. Sí puedes usar el alias en ORDER BY."
+  },
+  "database": {
+    "tables": [
+      {
+        "name": "pagos_caja_chica",
+        "descriptionEs": "Pagos y retiros directos registrados en la caja chica durante marzo.",
+        "columns": [
+          { "name": "id", "type": "INTEGER", "descriptionEs": "Código del retiro" },
+          { "name": "fecha", "type": "VARCHAR(10)", "descriptionEs": "Fecha del retiro (AAAA-MM-DD)" },
+          { "name": "responsable", "type": "VARCHAR(60)", "descriptionEs": "Persona que cobró el dinero" },
+          { "name": "concepto", "type": "VARCHAR(80)", "descriptionEs": "Motivo declarado del retiro" },
+          { "name": "monto", "type": "REAL", "descriptionEs": "Monto retirado en soles", "money": true }
+        ]
+      }
+    ],
+    "ddl": [
+      "CREATE TABLE pagos_caja_chica (id INTEGER PRIMARY KEY, fecha VARCHAR(10) NOT NULL, responsable VARCHAR(60) NOT NULL, concepto VARCHAR(80) NOT NULL, monto REAL NOT NULL)"
+    ],
+    "dml": [
+      "INSERT INTO pagos_caja_chica (id, fecha, responsable, concepto, monto) VALUES (1, '2026-03-02', 'Luis Navarro', 'Ajuste de caja semanal', 2450.00), (2, '2026-03-04', 'Marco Paredes', 'Movilidad clientes sur', 850.00), (3, '2026-03-06', 'Diego Torres', 'Peaje y combustible', 620.00), (4, '2026-03-09', 'Luis Navarro', 'Ajuste contable urgente', 3100.00), (5, '2026-03-11', 'Rosa Quispe', 'Utiles de oficina', 480.00), (6, '2026-03-14', 'Marco Paredes', 'Viaticos visita comercial', 1100.00), (7, '2026-03-17', 'Luis Navarro', 'Ajuste por diferencia menor', 3400.00), (8, '2026-03-19', 'Diego Torres', 'Mantenimiento unidad reparto', 580.00), (9, '2026-03-22', 'Rosa Quispe', 'Mensajeria documentos', 500.00), (10, '2026-03-25', 'Jorge Vargas', 'Cambio billetes ventanilla', 900.00)"
+    ]
+  },
+  "diligences": [
+    {
+      "id": "05-D1",
+      "objectiveEs": "Primero identifica quiénes retiraron dinero de caja chica sin repetir nombres. Muestra los valores únicos de responsable desde pagos_caja_chica, ordenados por responsable de la A a la Z.",
+      "requiredClauses": ["SELECT", "DISTINCT", "FROM", "ORDER BY"],
+      "suggestedChips": {
+        "keywords": ["SELECT", "DISTINCT", "FROM", "ORDER BY", "ASC"],
+        "operators": [],
+        "literals": [],
+        "aliases": []
+      },
+      "hints": [
+        { "type": "conceptual", "textEs": "Usa DISTINCT justo después de SELECT para eliminar nombres repetidos y ordena alfabéticamente con ORDER BY." },
+        { "type": "structural", "textEs": "SELECT ___ responsable FROM pagos_caja_chica ORDER BY responsable ___;" }
+      ],
+      "expectedQuery": "SELECT DISTINCT responsable FROM pagos_caja_chica ORDER BY responsable ASC;",
+      "requireOrder": true,
+      "orderBy": [
+        { "column": "responsable", "direction": "ASC" }
+      ]
+    },
+    {
+      "id": "05-D2",
+      "objectiveEs": "Varios retiros usan la palabra ajuste como excusa. Muestra fecha, responsable, concepto y monto de pagos_caja_chica donde concepto coincida con el patrón '%ajuste%', ordenados de mayor a menor monto.",
+      "requiredClauses": ["SELECT", "FROM", "WHERE", "LIKE", "ORDER BY", "DESC"],
+      "suggestedChips": {
+        "keywords": ["SELECT", "FROM", "WHERE", "LIKE", "ORDER BY", "DESC"],
+        "operators": [","],
+        "literals": ["'%ajuste%'"],
+        "aliases": []
+      },
+      "hints": [
+        { "type": "conceptual", "textEs": "Filtra coincidencias parciales de texto usando WHERE junto con LIKE y el comodín %; luego ordena de mayor a menor monto." },
+        { "type": "structural", "textEs": "SELECT fecha, responsable, concepto, monto FROM pagos_caja_chica WHERE concepto ___ '%ajuste%' ORDER BY monto ___;" }
+      ],
+      "expectedQuery": "SELECT fecha, responsable, concepto, monto FROM pagos_caja_chica WHERE concepto LIKE '%ajuste%' ORDER BY monto DESC;",
+      "requireOrder": true,
+      "orderBy": [
+        { "column": "monto", "direction": "DESC" }
+      ]
+    },
+    {
+      "id": "05-D3",
+      "objectiveEs": "Prueba definitiva: agrupa pagos_caja_chica por responsable y muestra responsable y la suma de monto como total_retirado solo para quienes superen 4000 en total, ordenados de mayor a menor total_retirado.",
+      "requiredClauses": ["SELECT", "SUM", "FROM", "GROUP BY", "HAVING", "ORDER BY", "DESC"],
+      "suggestedChips": {
+        "keywords": ["SELECT", "SUM", "AS", "FROM", "GROUP BY", "HAVING", "ORDER BY", "DESC"],
+        "operators": [",", "(", ")", ">"],
+        "literals": ["4000"],
+        "aliases": ["total_retirado"]
+      },
+      "hints": [
+        { "type": "conceptual", "textEs": "Agrupa por responsable con GROUP BY, filtra los grupos cuya suma supere el límite usando HAVING y ordena de mayor a menor." },
+        { "type": "structural", "textEs": "SELECT responsable, SUM(monto) AS total_retirado FROM pagos_caja_chica GROUP BY responsable ___ SUM(monto) > ___ ORDER BY total_retirado DESC;" }
+      ],
+      "expectedQuery": "SELECT responsable, SUM(monto) AS total_retirado FROM pagos_caja_chica GROUP BY responsable HAVING SUM(monto) > 4000 ORDER BY total_retirado DESC;",
+      "requireOrder": true,
+      "orderBy": [
+        { "column": "total_retirado", "direction": "DESC" }
+      ]
+    }
+  ]
+}

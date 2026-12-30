@@ -6,6 +6,7 @@
   "description": "Terminal Detective: SQL Noir — PWA offline para practicar SQL",
   "scripts": {
     "test": "node --test tests/*.test.js",
+    "validate": "node scripts/validate-levels.mjs",
     "copy-vendor": "node scripts/copy-vendor.mjs",
     "dev": "node scripts/dev-server.mjs"
   },

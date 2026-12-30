@@ -5,7 +5,6 @@ import { createGameStore, createKeyValueAdapter, STORAGE_KEY } from './state/gam
 import { renderMapView } from './ui/map-view.js';
 import { renderLessonView } from './ui/lesson-view.js';
 import { createTerminalView } from './ui/terminal-view.js';
-import { PROVISIONAL_LEVELS } from './ui/provisional-levels.js';
 import { el } from './ui/dom.js';
 
 const LEVEL_FILES = [
@@ -17,17 +16,15 @@ const LEVEL_FILES = [
 ];
 
 async function loadLevels() {
-  const loaded = [];
-  for (let i = 0; i < LEVEL_FILES.length; i++) {
-    try {
-      const res = await fetch(LEVEL_FILES[i]);
-      if (!res.ok) throw new Error('missing');
-      loaded.push(await res.json());
-    } catch {
-      if (PROVISIONAL_LEVELS[i]) loaded.push(PROVISIONAL_LEVELS[i]);
-    }
-  }
-  return loaded;
+  return Promise.all(
+    LEVEL_FILES.map(async (path) => {
+      const res = await fetch(path);
+      if (!res.ok) {
+        throw new Error(`No se pudo cargar el expediente ${path} (HTTP ${res.status})`);
+      }
+      return res.json();
+    }),
+  );
 }
 
 async function initSqlEngine() {
