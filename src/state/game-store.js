@@ -297,6 +297,20 @@ function reduce(state, action, levelMap, now) {
       };
     }
 
+    case 'GO_MAP': {
+      if (state.screen === 'map') return state;
+      return {
+        ...state,
+        screen: 'map',
+        compromised: false,
+      };
+    }
+
+    case 'DISMISS_LAST_CLOSED': {
+      if (!state.lastClosed) return state;
+      return { ...state, lastClosed: null };
+    }
+
     default:
       return state;
   }

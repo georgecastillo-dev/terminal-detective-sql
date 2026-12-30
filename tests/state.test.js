@@ -112,6 +112,17 @@ describe('flujo de pantallas', () => {
     act(store, 'START_INVESTIGATION');
     assert.equal(calls, 1);
   });
+
+  test('GO_MAP vuelve al mapa y DISMISS_LAST_CLOSED limpia el banner', () => {
+    const { store } = setup();
+    start(store, '01');
+    act(store, 'GO_MAP');
+    assert.equal(store.getState().screen, 'map');
+    closeCase(store, '01', 2);
+    assert.equal(store.getState().lastClosed.caseId, '01');
+    act(store, 'DISMISS_LAST_CLOSED');
+    assert.equal(store.getState().lastClosed, null);
+  });
 });
 
 describe('diligencias e Integridad', () => {

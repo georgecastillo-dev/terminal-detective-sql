@@ -1,0 +1,329 @@
+/* SQL Noir 1988 — Tokens de diseño (100% plano y offline) */
+
+:root {
+  /* Colores */
+  --bg: #111315;
+  --surface: #1A1D21;
+  --surface-alt: #15181C;
+  --surface-inset: #0C0E10;
+  --terminal-inset: #0B0D0F;
+  --surface-highlight: #162A22;
+  --border: #2E343B;
+  --primary: #F2A93B;
+  --on-primary: #111315;
+  --primary-muted: #2A1800;
+  --secondary: #3DDC97;
+  --on-secondary: #111315;
+  --error: #E85D5D;
+  --error-muted: #2B1416;
+  --on-surface: #E6E8EB;
+  --on-surface-muted: #8B949E;
+  --shadow-hard: #000000;
+
+  /* Tipografía offline */
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Escala tipográfica */
+  --text-headline-lg: 22px;
+  --lh-headline-lg: 28px;
+  --text-headline-md: 16px;
+  --lh-headline-md: 22px;
+  --text-title-sm: 12px;
+  --lh-title-sm: 16px;
+  --text-body-md: 15px;
+  --lh-body-md: 22px;
+  --text-body-sm: 13px;
+  --lh-body-sm: 18px;
+  --text-code-md: 13px;
+  --lh-code-md: 21px;
+  --text-code-sm: 12px;
+  --lh-code-sm: 16px;
+  --text-label-lg: 13px;
+  --lh-label-lg: 18px;
+  --text-label-sm: 12px;
+  --lh-label-sm: 15px;
+
+  /* Espaciado (rejilla 4/8px) */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --page-x: 16px;
+
+  /* Geometría y bordes */
+  --radius: 2px;
+  --border-width: 1px;
+  --touch-min: 44px;
+
+  /* Movimiento */
+  --t-state: 80ms linear;
+  --t-keycap: 60ms ease-out;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--on-surface);
+  font-family: var(--font-sans);
+  font-size: var(--text-body-md);
+  line-height: var(--lh-body-md);
+  -webkit-font-smoothing: antialiased;
+  text-size-adjust: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border-radius: var(--radius);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: 0 var(--space-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  transition: background-color var(--t-state), border-color var(--t-state), color var(--t-state);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+  color: var(--on-surface-muted);
+  border-color: var(--border);
+  background: var(--surface-alt);
+}
+
+/* Botón primario táctil con única sombra dura permitida */
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 1px solid var(--shadow-hard);
+  font-family: var(--font-mono);
+  font-size: var(--text-label-lg);
+  line-height: var(--lh-label-lg);
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  box-shadow: 2px 2px 0 var(--shadow-hard);
+  transition: transform var(--t-keycap), box-shadow var(--t-keycap);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--shadow-hard);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--on-surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: var(--text-label-lg);
+  line-height: var(--lh-label-lg);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.btn-ghost {
+  background: var(--surface-inset);
+  color: var(--on-surface-muted);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: var(--text-label-sm);
+  line-height: var(--lh-label-sm);
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Badges y etiquetas */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-inset);
+  font-family: var(--font-mono);
+  font-size: var(--text-label-sm);
+  line-height: var(--lh-label-sm);
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge--amber {
+  background: var(--primary-muted);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.badge--mint {
+  background: var(--surface-highlight);
+  border-color: var(--secondary);
+  color: var(--secondary);
+}
+
+.badge--coral {
+  background: var(--error-muted);
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.badge--muted {
+  color: var(--on-surface-muted);
+}
+
+/* Tarjetas planas */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--border);
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-title-sm);
+  line-height: var(--lh-title-sm);
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.section-title--muted {
+  color: var(--on-surface-muted);
+}
+
+.headline-lg {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-headline-lg);
+  line-height: var(--lh-headline-lg);
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--on-surface);
+}
+
+.headline-md {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-headline-md);
+  line-height: var(--lh-headline-md);
+  font-weight: 700;
+  letter-spacing: -0.1px;
+  color: var(--on-surface);
+}
+
+.body-md {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body-md);
+  line-height: var(--lh-body-md);
+  color: var(--on-surface);
+}
+
+.body-sm {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body-sm);
+  line-height: var(--lh-body-sm);
+  color: var(--on-surface-muted);
+}
+
+.code-inline {
+  font-family: var(--font-mono);
+  font-size: var(--text-code-md);
+  color: var(--secondary);
+}
+
+.mono-meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-code-sm);
+  line-height: var(--lh-code-sm);
+  color: var(--on-surface-muted);
+}
+
+/* Sintaxis SQL segura */
+.sql-kw {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.sql-clause {
+  color: var(--secondary);
+  font-weight: 700;
+}
+
+.sql-str {
+  color: var(--secondary);
+}
+
+.sql-num {
+  color: var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
